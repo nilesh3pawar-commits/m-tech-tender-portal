@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>M TECH — GeM, Tender &amp; DSC</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --mut:#94a3b8; --acc:#22c55e; --bd:#334155; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:16px 14px 40px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; }
+    h1 { margin:0; font-size:20px; }
+    .sub { color:var(--mut); font-size:12px; }
+    .badge { background:#14532d; color:#86efac; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600; }
+    .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    input, select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--bd); background:var(--card); color:var(--txt); font-size:14px; }
+    .full { grid-column:1 / -1; }
+    .card { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:10px; }
+    .row { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+    .tag { font-size:11px; padding:2px 8px; border-radius:6px; background:#0f172a; color:#38bdf8; border:1px solid #1e3a8a; }
+    .msme { background:#052e16; color:#4ade80; border-color:#166534; }
+    .title { font-weight:700; font-size:15px; margin:6px 0 4px; }
+    .meta { color:var(--mut); font-size:12px; margin-bottom:10px; }
+    .btn { display:inline-block; width:100%; text-align:center; text-decoration:none; background:var(--acc); color:#052e16; font-weight:700; padding:10px; border-radius:10px; font-size:14px; }
+    .srv-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
+    .srv { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:10px; font-size:13px; }
+    .srv b { display:block; margin-bottom:4px; }
+    .foot { text-align:center; color:var(--mut); font-size:12px; margin-top:18px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>M TECH</h1>
+      <div class="sub">GeM Seller • Tender Consultant • Class 3 DSC</div>
+    </div>
+    <span class="badge">MSME</span>
+  </div>
+
+  <div class="filters">
+    <input id="q" class="full" placeholder="सर्च: CCTV, Solar, Laptop, Furniture..." />
+    <select id="portal">
+      <option value="ALL">सर्व पोर्टल</option>
+      <option value="GeM">GeM</option>
+      <option value="MahaTenders">MahaTenders</option>
+    </select>
+    <select id="msme">
+      <option value="ALL">MSME: सर्व</option>
+      <option value="YES">फक्त MSME सूट</option>
+    </select>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="srv-grid">
+    <div class="srv"><b>GeM Direct / Bid</b>सपोर्ट व कॅटलॉग</div>
+    <div class="srv"><b>Class 3 DSC</b>तात्काळ इश्यू</div>
+    <div class="srv"><b>Tender Filing</b>ऑनलाइन सहाय्य</div>
+    <div class="srv"><b>MSME / Udyam</b>सूट मार्गदर्शन</div>
+  </div>
+
+  <div class="foot">निलेश पवार • 📞 9225588083 • WhatsApp वर थेट संपर्क</div>
+
+  <script>
+    const PHONE = "919225588083";
+    // रोज सकाळी फक्त हा array बदला (किंवा tenders.json वरून लोड करा)
+    const TENDERS = [
+      { id:"GEM/2026/B/101", portal:"GeM", title:"All-in-One Desktop & Printer Supply", dept:"ZP / Office", last:"28 Dec 2026", msme:true },
+      { id:"MH/PWD/2026/442", portal:"MahaTenders", title:"LED Street Light & High Mast Maintenance", dept:"PWD / Nagarparishad", last:"30 Dec 2026", msme:true },
+      { id:"GEM/2026/B/209", portal:"GeM", title:"CCTV Surveillance System", dept:"Education Dept", last:"02 Jan 2027", msme:false }
+    ];
+
+    const qEl = document.getElementById("q");
+    const pEl = document.getElementById("portal");
+    const mEl = document.getElementById("msme");
+    const listEl = document.getElementById("list");
+
+    function render() {
+      const q = qEl.value.trim().toLowerCase();
+      const p = pEl.value;
+      const m = mEl.value;
+      const rows = TENDERS.filter(t =>
+        (p === "ALL" || t.portal === p) &&
+        (m === "ALL" || (m === "YES" && t.msme)) &&
+        (!q || (t.title + t.id + t.dept).toLowerCase().includes(q))
+      );
+      listEl.innerHTML = rows.length ? rows.map(t => {
+        const msg = encodeURIComponent(`नमस्कार M TECH, मला हे टेंडर भरायचे आहे: ${t.id} (${t.title})`);
+        return `<div class="card">
+          <div class="row">
+            <span class="tag">${t.portal}</span>
+            ${t.msme ? '<span class="tag msme">MSME सूट</span>' : ''}
+          </div>
+          <div class="title">${t.title}</div>
+          <div class="meta">${t.id} • ${t.dept} • शेवट: ${t.last}</div>
+          <a class="btn" href="https://wa.me/${PHONE}?text=${msg}">WhatsApp वर File करा</a>
+        </div>`;
+      }).join("") : '<div class="card">जुळणारे टेंडर सापडले नाही.</div>';
+    }
+    [qEl, pEl, mEl].forEach(el => el.addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>
