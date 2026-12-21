@@ -1,0 +1,35 @@
+name: Build M TECH APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Create Capacitor WebView App
+        run: |
+          mkdir -p android-wrap && cd android-wrap
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "M TECH" "com.mtech.portal" --web-dir=www
+          mkdir -p www
+          cat << 'EOF' > www/index.html
+          <!doctype html><html><head><meta http-equiv="refresh" content="0;url=https://nilesh3pawar-commits.github.io/m-tech-tender-portal/"></head></html>
+          EOF
+          npx cap add android
+          cd android
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: M-TECH-debug-apk
+          path: android-wrap/android/app/build/outputs/apk/debug/app-debug.apk
